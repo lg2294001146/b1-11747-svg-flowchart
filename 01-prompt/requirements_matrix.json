@@ -1,0 +1,105 @@
+{
+  "unique_topic_id": "b1-11747-saga-flowchart-v1",
+  "task_code": "#02736",
+  "category": "Visual Coding SVG 与动画",
+  "scene": "流程图演示",
+  "difficulty": "expert",
+  "versions": [
+    {
+      "version": "V1",
+      "title": "基础分层拓扑与原生 SVG 渲染",
+      "requirements": [
+        {
+          "id": "REQ-V1-01",
+          "summary": "5 泳道 × 14 节点完整分层渲染与清晰标签徽章",
+          "modules": ["02-inputs/saga-flow-spec.json", "03-reference-app/src/layout.js", "03-reference-app/src/renderer.js"],
+          "rubric_ids": ["VIS-01", "VIS-04", "VIS-05"]
+        },
+        {
+          "id": "REQ-V1-02",
+          "summary": "正交避让布线、零重叠节点外接框、箭头距端口 <= 2px、文本不溢出",
+          "modules": ["03-reference-app/src/layout.js", "03-reference-app/src/renderer.js"],
+          "rubric_ids": ["VIS-01", "VIS-02", "VIS-03", "VIS-06"]
+        },
+        {
+          "id": "REQ-V1-03",
+          "summary": "跨层逆序补偿回边色相/虚线区分与泳道通道防遮挡",
+          "modules": ["03-reference-app/src/layout.js", "03-reference-app/src/renderer.js", "03-reference-app/src/styles.css"],
+          "rubric_ids": ["VIS-06", "VIS-07"]
+        },
+        {
+          "id": "REQ-V1-04",
+          "summary": "深浅双主题令牌切换与 1440x900 / 390x844 无横向溢出",
+          "modules": ["02-inputs/design-tokens.json", "03-reference-app/src/styles.css", "03-reference-app/index.html"],
+          "rubric_ids": ["VIS-08", "VIS-09", "VIS-10", "FUNC-10"]
+        }
+      ]
+    },
+    {
+      "version": "V2",
+      "title": "四条 Saga 场景轨迹与同步粒子动画",
+      "requirements": [
+        {
+          "id": "REQ-V2-01",
+          "summary": "4 条 Saga 预设场景切换、状态计数与轨迹步骤严格一致",
+          "modules": ["02-inputs/scenarios.json", "03-reference-app/src/engine.js", "03-reference-app/src/renderer.js"],
+          "rubric_ids": ["FUNC-01", "FUNC-02", "FUNC-03"]
+        },
+        {
+          "id": "REQ-V2-02",
+          "summary": "getPointAtLength 曲线脉冲粒子与离散事件日志同步（进度偏差 <= 1%）",
+          "modules": ["03-reference-app/src/renderer.js", "03-reference-app/src/engine.js"],
+          "rubric_ids": ["FUNC-04", "QUANT-03"]
+        },
+        {
+          "id": "REQ-V2-03",
+          "summary": "节点点击详情抽屉与连续切换 4 场景 × 5 轮 DOM 稳定性 <= 2%",
+          "modules": ["03-reference-app/src/renderer.js", "03-reference-app/src/engine.js"],
+          "rubric_ids": ["FUNC-08", "QUANT-05"]
+        }
+      ]
+    },
+    {
+      "version": "V3",
+      "title": "单步调试、参数扰动、无障碍降级、导入与导出",
+      "requirements": [
+        {
+          "id": "REQ-V3-01",
+          "summary": "播放/暂停、0.5x-4x 倍速、单步前进/后退精确回退与 Space/方向键快捷键",
+          "modules": ["03-reference-app/src/engine.js", "03-reference-app/index.html"],
+          "rubric_ids": ["FUNC-04", "FUNC-05", "FUNC-06"]
+        },
+        {
+          "id": "REQ-V3-02",
+          "summary": "参数扰动滑块实时重算累计延迟与分支轨迹",
+          "modules": ["03-reference-app/src/engine.js", "03-reference-app/src/renderer.js"],
+          "rubric_ids": ["FUNC-07", "QUANT-07"]
+        },
+        {
+          "id": "REQ-V3-03",
+          "summary": "prefers-reduced-motion: reduce 停止连续平移动画并保留状态跳转",
+          "modules": ["03-reference-app/src/engine.js", "03-reference-app/src/styles.css"],
+          "rubric_ids": ["FUNC-11"]
+        },
+        {
+          "id": "REQ-V3-04",
+          "summary": "自定义流程 JSON 导入与非法输入/环路安全降级（不白屏）",
+          "modules": ["03-reference-app/src/dataLoader.js", "03-reference-app/index.html"],
+          "rubric_ids": ["FUNC-09", "QUANT-06"]
+        },
+        {
+          "id": "REQ-V3-05",
+          "summary": "独立合法 XML .svg 导出（含 >=14 节点与 <defs>）与轨迹 .json 导出",
+          "modules": ["03-reference-app/src/exporter.js"],
+          "rubric_ids": ["FUNC-12", "QUANT-01", "QUANT-02"]
+        },
+        {
+          "id": "REQ-V3-06",
+          "summary": "干净环境离线启动、零第三方网络请求、控制台零 JS 错误与完整结构/授权元信息",
+          "modules": ["03-reference-app/server.mjs", "LICENSES.md", "PROVENANCE.md", "04-rubric/rubric.json"],
+          "rubric_ids": ["QUANT-04", "QUANT-06", "QUANT-08"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "defaultTheme": "dark",
+  "dark": {
+    "background": "#0b1020",
+    "surface": "#131a2c",
+    "surfaceElevated": "#1b2438",
+    "border": "#4a5878",
+    "textPrimary": "#f3f6fc",
+    "textSecondary": "#c3cce0",
+    "laneBgEven": "#0f1628",
+    "laneBgOdd": "#141d34",
+    "edgeForward": "#7aa2ff",
+    "edgeRetry": "#ffb454",
+    "edgeCompensation": "#ff7ac0",
+    "edgeCircuitBreak": "#ff6257",
+    "statusSuccess": "#3ddc97",
+    "statusWarning": "#ffc857",
+    "statusError": "#ff6b6b",
+    "statusInfo": "#59c3ff"
+  },
+  "light": {
+    "background": "#f5f7fb",
+    "surface": "#ffffff",
+    "surfaceElevated": "#ffffff",
+    "border": "#8d9ab3",
+    "textPrimary": "#101828",
+    "textSecondary": "#344054",
+    "laneBgEven": "#eef2f9",
+    "laneBgOdd": "#e4eaf5",
+    "edgeForward": "#2456c8",
+    "edgeRetry": "#9a5000",
+    "edgeCompensation": "#a81e68",
+    "edgeCircuitBreak": "#b91c1c",
+    "statusSuccess": "#067647",
+    "statusWarning": "#93590a",
+    "statusError": "#b42318",
+    "statusInfo": "#08639c"
+  },
+  "motion": {
+    "stepDurationMs": 900
+  }
+}

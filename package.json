@@ -1,0 +1,12 @@
+{
+  "name": "b1-11747-saga-flowchart",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Interactive SVG flowchart of an order and payment Saga with compensation, retry and circuit breaking.",
+  "scripts": {
+    "start": "node 03-reference-app/server.mjs",
+    "verify": "node scripts/check_structure.mjs --check-license --check-meta && node scripts/verify_geometry.mjs && node scripts/verify_svg_export.mjs && node scripts/verify_browser.mjs"
+  }
+}

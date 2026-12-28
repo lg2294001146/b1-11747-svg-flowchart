@@ -1,0 +1,129 @@
+{
+  "script": "verify_browser.mjs",
+  "passed": true,
+  "total_rubric_criteria": 30,
+  "passed_count": 30,
+  "results": {
+    "VIS-01": {
+      "passed": true,
+      "detail": "nodes=14, overlaps=0 "
+    },
+    "VIS-02": {
+      "passed": true,
+      "detail": "All edge endpoints <= 2px from ports"
+    },
+    "VIS-03": {
+      "passed": true,
+      "detail": "All node texts strictly inside bounds"
+    },
+    "VIS-04": {
+      "passed": true,
+      "detail": "laneGroups=19"
+    },
+    "VIS-05": {
+      "passed": true,
+      "detail": "gatewaysDiamond=true, terminalsDistinguished=true"
+    },
+    "VIS-06": {
+      "passed": true,
+      "detail": "Verified by verify_geometry.mjs (0 non-endpoint box crossings)"
+    },
+    "VIS-07": {
+      "passed": true,
+      "detail": "forwardSolid=true, compDashed=true, strokeDistinct=true, legend=true"
+    },
+    "VIS-08": {
+      "passed": true,
+      "detail": "1440x900 scrollWidth=1440 <= clientWidth=1440"
+    },
+    "VIS-10": {
+      "passed": true,
+      "detail": "dark=14.31:1, light=17.75:1"
+    },
+    "FUNC-10": {
+      "passed": true,
+      "detail": "themes=dark->light, stepPreserved=true"
+    },
+    "FUNC-01": {
+      "passed": true,
+      "detail": "4 scenario buttons present and switchable"
+    },
+    "FUNC-02": {
+      "passed": true,
+      "detail": "happy_path(nodes=true,term=true,lat=593/593); inventory_compensation(nodes=true,term=true,lat=164/164); payment_retry_success(nodes=true,term=true,lat=1800/1800); circuit_breaker_manual_review(nodes=true,term=true,lat=2445/2445)"
+    },
+    "FUNC-03": {
+      "passed": true,
+      "detail": "Latency and counts verified across 4 scenarios: happy_path(nodes=true,term=true,lat=593/593); inventory_compensation(nodes=true,term=true,lat=164/164); payment_retry_success(nodes=true,term=true,lat=1800/1800); circuit_breaker_manual_review(nodes=true,term=true,lat=2445/2445)"
+    },
+    "QUANT-03": {
+      "passed": true,
+      "detail": "maxProgressDrift=0.500% <= 1%"
+    },
+    "FUNC-04": {
+      "passed": true,
+      "detail": "stepAfterPlay=4, stepAfterPause=4"
+    },
+    "FUNC-05": {
+      "passed": true,
+      "detail": "s1={\"step\":1,\"lat\":593,\"activeNode\":null}, back={\"step\":1,\"lat\":593,\"activeNode\":null}"
+    },
+    "FUNC-06": {
+      "passed": true,
+      "detail": "ArrowRight=2, ArrowLeft=1, SpaceToggle=true"
+    },
+    "FUNC-07": {
+      "passed": true,
+      "detail": "flipped COMPLETED -> MANUAL_REVIEW"
+    },
+    "QUANT-07": {
+      "passed": true,
+      "detail": "recompute=3.80ms, sumMatch=1038==1038"
+    },
+    "FUNC-08": {
+      "passed": true,
+      "detail": "drawerLen=152"
+    },
+    "FUNC-09": {
+      "passed": true,
+      "detail": "invalidJsonErrorVisible=true, preserved14Nodes=true"
+    },
+    "FUNC-12": {
+      "passed": true,
+      "detail": "SVG and JSON export functions returned valid artifacts"
+    },
+    "QUANT-01": {
+      "passed": true,
+      "detail": "{\"xmlOk\":true,\"hasDefs\":true,\"hasStyle\":true,\"nodes\":14,\"extCount\":0,\"jsonValid\":true}"
+    },
+    "QUANT-02": {
+      "passed": true,
+      "detail": "Exported trajectory JSON schema valid"
+    },
+    "QUANT-05": {
+      "passed": true,
+      "detail": "baseDom=218, maxVariance=0.00% <= 2%"
+    },
+    "VIS-09": {
+      "passed": true,
+      "detail": "390x844 scrollWidth=390 <= clientWidth=390"
+    },
+    "FUNC-11": {
+      "passed": true,
+      "detail": "{\"reducedAttr\":true,\"step\":1,\"particleHidden\":true}"
+    },
+    "QUANT-04": {
+      "passed": true,
+      "detail": "thirdPartyRequests=0"
+    },
+    "QUANT-06": {
+      "passed": true,
+      "detail": "consoleErrors=0, pageErrors=0"
+    },
+    "QUANT-08": {
+      "passed": true,
+      "detail": "Verified by check_structure.mjs --check-license --check-meta"
+    }
+  },
+  "errors": []
+}

@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "category": "Visual Coding SVG 与动画",
+    "scene": "流程图演示",
+    "difficulty": "expert",
+    "task_code": "#02736",
+    "unique_topic_id": "b1-11747-saga-flowchart-v1",
+    "scoring_type": "binary_yes_no",
+    "total_criteria": 30,
+    "breakdown": {
+      "visual": 10,
+      "functional": 12,
+      "quantitative": 8
+    }
+  },
+  "criteria": [
+    { "id": "VIS-01", "dimension": "visual", "type": "yes_no", "criterion": "画布完整渲染全部 14 个 Saga 节点，且任意两节点 SVG getBBox() 外接矩形交集面积严格等于 0。", "verification": "verify_geometry.mjs + verify_browser.mjs" },
+    { "id": "VIS-02", "dimension": "visual", "type": "yes_no", "criterion": "所有有向连接边末端锚点（含箭头 marker）距目标节点端口坐标的欧氏距离 <= 2px。", "verification": "verify_geometry.mjs + verify_browser.mjs" },
+    { "id": "VIS-03", "dimension": "visual", "type": "yes_no", "criterion": "所有节点内主标题与状态标签文本 getBBox() 完整落于所属节点矩形/菱形容器边界之内，无截断溢出。", "verification": "verify_geometry.mjs + verify_browser.mjs" },
+    { "id": "VIS-04", "dimension": "visual", "type": "yes_no", "criterion": "5 条服务泳道（Client & Gateway、Order、Inventory、Payment、Ledger & Ops）均有独立背景带与清晰标题标签，且节点归属对应泳道纵坐标区间。", "verification": "verify_geometry.mjs + verify_browser.mjs" },
+    { "id": "VIS-05", "dimension": "visual", "type": "yes_no", "criterion": "条件网关节点以菱形几何呈现，常规服务动作节点以圆角矩形呈现，终态节点有明确双边框或终态徽章视觉区分。", "verification": "verify_browser.mjs" },
+    { "id": "VIS-06", "dimension": "visual", "type": "yes_no", "criterion": "跨层逆序补偿回边与超时重试回边采用通道偏移正交避让路由，路径线段不穿透非端点的其他节点外接矩形。", "verification": "verify_geometry.mjs" },
+    { "id": "VIS-07", "dimension": "visual", "type": "yes_no", "criterion": "补偿回边与正向主干边在颜色色相和虚实样式（stroke-dasharray）上存在明确区分，且画布图例标明各类连线含义。", "verification": "verify_browser.mjs" },
+    { "id": "VIS-08", "dimension": "visual", "type": "yes_no", "criterion": "在桌面标准视口 1440x900 下主页面无横向溢出（scrollWidth <= clientWidth），画布与控制面板完整可见。", "verification": "verify_browser.mjs" },
+    { "id": "VIS-09", "dimension": "visual", "type": "yes_no", "criterion": "在移动端窄视口 390x844 下主页面无横向溢出（scrollWidth <= clientWidth），核心控件可正常点击。", "verification": "verify_browser.mjs" },
+    { "id": "VIS-10", "dimension": "visual", "type": "yes_no", "criterion": "深色（dark）与浅色（light）双主题切换后页面背景与文字色彩按 design-tokens.json 同步更新，且节点文字与背景对比度 >= 4.5:1。", "verification": "verify_browser.mjs" },
+
+    { "id": "FUNC-01", "dimension": "functional", "type": "yes_no", "criterion": "支持在 4 条预设 Saga 场景（happy_path、inventory_compensation、payment_retry_success、circuit_breaker_manual_review）间自由切换。", "verification": "verify_browser.mjs" },
+    { "id": "FUNC-02", "dimension": "functional", "type": "yes_no", "criterion": "每个预设场景播放至终态后，界面展示的已访问节点集合、边集合、终态标签与 scenarios.json 预期完全一致。", "verification": "verify_browser.mjs" },
+    { "id": "FUNC-03", "dimension": "functional", "type": "yes_no", "criterion": "顶部/侧栏状态计数卡（成功/补偿/重试/熔断节点数与累计延迟）在 4 条场景下均与当前步骤状态严格一致。", "verification": "verify_browser.mjs" },
+    { "id": "FUNC-04", "dimension": "functional", "type": "yes_no", "criterion": "播放/暂停与倍速切换（0.5x、1x、2x、4x）真实驱动粒子沿激活边移动并自动推进事件步骤；暂停后粒子和步骤立即静止。", "verification": "verify_browser.mjs" },
+    { "id": "FUNC-05", "dimension": "functional", "type": "yes_no", "criterion": "单步前进与单步后退按钮可精确逐帧步进与回退：后退一步后，当前高亮节点、事件日志高亮行与累计延迟均精确恢复至上一步。", "verification": "verify_browser.mjs" },
+    { "id": "FUNC-06", "dimension": "functional", "type": "yes_no", "criterion": "键盘快捷键 Space（播放/暂停）、ArrowRight（单步前进）、ArrowLeft（单步后退）在非输入焦点下全部生效。", "verification": "verify_browser.mjs" },
+    { "id": "FUNC-07", "dimension": "functional", "type": "yes_no", "criterion": "调整支付延迟、超时阈值或最大重试次数参数滑块后，实时重算轨迹累计耗时与激活分支（超时边界翻转时自动切换为重试或熔断路径）。", "verification": "verify_browser.mjs" },
+    { "id": "FUNC-08", "dimension": "functional", "type": "yes_no", "criterion": "点击任意 SVG 节点可打开/更新详情抽屉，展示该节点的所属泳道、类型、SLA 阈值、关联补偿动作与当前执行状态。", "verification": "verify_browser.mjs" },
+    { "id": "FUNC-09", "dimension": "functional", "type": "yes_no", "criterion": "自定义流程 JSON 导入支持合法配置热加载；导入语法损坏、缺字段或含非法纯环路的 JSON 时显示明确错误提示且不白屏、保留原图可用。", "verification": "verify_browser.mjs" },
+    { "id": "FUNC-10", "dimension": "functional", "type": "yes_no", "criterion": "深浅主题切换按钮立即切换文档 data-theme 属性与全部 SVG/CSS 主题变量，不丢失当前播放步骤与场景选择。", "verification": "verify_browser.mjs" },
+    { "id": "FUNC-11", "dimension": "functional", "type": "yes_no", "criterion": "在 prefers-reduced-motion: reduce 环境下，连续粒子平移动画停止，但步骤高亮、状态徽章与单步前进/后退仍完全可用。", "verification": "verify_browser.mjs" },
+    { "id": "FUNC-12", "dimension": "functional", "type": "yes_no", "criterion": "点击导出 SVG 与导出 JSON 按钮均可生成可下载产物，且可经程序化接口获取同等完整 SVG 字符串与轨迹 JSON 对象。", "verification": "verify_svg_export.mjs + verify_browser.mjs" },
+
+    { "id": "QUANT-01", "dimension": "quantitative", "type": "yes_no", "criterion": "导出的独立 .svg 文件通过严格 XML 解析器零错误解析，包含 <defs> 块、内联 <style> 块与 >= 14 个有效节点元素，且零外部 URL。", "verification": "verify_svg_export.mjs + verify_browser.mjs" },
+    { "id": "QUANT-02", "dimension": "quantitative", "type": "yes_no", "criterion": "导出的轨迹 .json 为合法 JSON，包含 scenarioId、params、steps（长度 >= 4）、totalLatencyMs（非负整数）与 terminalStatus 字段。", "verification": "verify_browser.mjs" },
+    { "id": "QUANT-03", "dimension": "quantitative", "type": "yes_no", "criterion": "任意场景播放或跳帧时，界面动画进度百分比与事件日志当前步骤进度（currentStep / totalSteps * 100）绝对误差 <= 1%。", "verification": "verify_browser.mjs" },
+    { "id": "QUANT-04", "dimension": "quantitative", "type": "yes_no", "criterion": "页面从加载到完成全部 4 场景切换与导出的完整过程中，发出的第三方网络请求数严格等于 0。", "verification": "verify_browser.mjs" },
+    { "id": "QUANT-05", "dimension": "quantitative", "type": "yes_no", "criterion": "连续轮询切换 4 个预设场景 × 5 轮（共 20 次切换）后，SVG 内部 DOM 节点总数相对基准的波动幅度 <= 2%。", "verification": "verify_browser.mjs" },
+    { "id": "QUANT-06", "dimension": "quantitative", "type": "yes_no", "criterion": "全流程交互（含合法与非法 JSON 导入、快速步进、参数扰动、双视口渲染）期间浏览器 console.error 与 pageerror 总数严格等于 0。", "verification": "verify_browser.mjs" },
+    { "id": "QUANT-07", "dimension": "quantitative", "type": "yes_no", "criterion": "参数扰动下重算轨迹耗时 <= 50ms，且累计延迟等于激活步骤 latencyMs 精确整数之和（误差 == 0ms）。", "verification": "verify_browser.mjs" },
+    { "id": "QUANT-08", "dimension": "quantitative", "type": "yes_no", "criterion": "单目录四件套结构完整，03-reference-app 源码零外部 http(s):// 运行时引用，LICENSES.md 与 PROVENANCE.md 含完整授权条款与 SHA-256 指纹。", "verification": "check_structure.mjs" }
+  ]
+}

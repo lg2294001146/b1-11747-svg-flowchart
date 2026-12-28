@@ -1,0 +1,84 @@
+{
+  "scenarios": [
+    {
+      "id": "happy_path",
+      "name": "正常结算",
+      "description": "网关下单 → 订单创建 → 库存预占 → 支付扣款成功 → 总账入账 → 订单完成。",
+      "defaultParams": { "paymentLatencyMs": 420, "timeoutThresholdMs": 1000, "maxRetries": 2 },
+      "terminalStatus": "COMPLETED",
+      "expectedCounts": { "success": 8, "compensated": 0, "retried": 0, "circuitBroken": 0 },
+      "steps": [
+        { "index": 0, "nodeId": "N01", "edgeId": null, "service": "Client & Gateway", "action": "接收下单请求", "status": "success", "latencyMs": 12, "detail": "网关生成全局事务 ID" },
+        { "index": 1, "nodeId": "N02", "edgeId": "E01", "service": "Order Service", "action": "创建待付订单", "status": "success", "latencyMs": 38, "detail": "订单状态 PENDING" },
+        { "index": 2, "nodeId": "N03", "edgeId": "E02", "service": "Inventory Service", "action": "预占库存", "status": "success", "latencyMs": 46, "detail": "写入预占流水" },
+        { "index": 3, "nodeId": "N04", "edgeId": "E03", "service": "Inventory Service", "action": "校验库存", "status": "success", "latencyMs": 8, "detail": "库存充足，进入支付" },
+        { "index": 4, "nodeId": "N05", "edgeId": "E04", "service": "Payment Service", "action": "发起支付扣款", "status": "success", "latencyMs": 420, "detail": "渠道 420ms 返回" },
+        { "index": 5, "nodeId": "N06", "edgeId": "E05", "service": "Payment Service", "action": "判定支付结果", "status": "success", "latencyMs": 4, "detail": "扣款成功" },
+        { "index": 6, "nodeId": "N09", "edgeId": "E06", "service": "Ledger & Ops", "action": "复式记账入账", "status": "success", "latencyMs": 55, "detail": "借贷分录已平衡" },
+        { "index": 7, "nodeId": "N10", "edgeId": "E07", "service": "Order Service", "action": "订单结算完成", "status": "success", "latencyMs": 10, "detail": "订单状态 COMPLETED" }
+      ]
+    },
+    {
+      "id": "inventory_compensation",
+      "name": "库存失败逆序补偿",
+      "description": "订单创建成功 → 库存校验不足 → 逆序补偿取消订单 → 补偿终态归档。",
+      "defaultParams": { "paymentLatencyMs": 420, "timeoutThresholdMs": 1000, "maxRetries": 2 },
+      "terminalStatus": "COMPENSATED",
+      "expectedCounts": { "success": 3, "compensated": 2, "retried": 0, "circuitBroken": 0 },
+      "steps": [
+        { "index": 0, "nodeId": "N01", "edgeId": null, "service": "Client & Gateway", "action": "接收下单请求", "status": "success", "latencyMs": 12, "detail": "网关生成全局事务 ID" },
+        { "index": 1, "nodeId": "N02", "edgeId": "E01", "service": "Order Service", "action": "创建待付订单", "status": "success", "latencyMs": 38, "detail": "订单状态 PENDING" },
+        { "index": 2, "nodeId": "N03", "edgeId": "E02", "service": "Inventory Service", "action": "预占库存", "status": "success", "latencyMs": 46, "detail": "提交预占请求" },
+        { "index": 3, "nodeId": "N04", "edgeId": "E03", "service": "Inventory Service", "action": "校验库存", "status": "warning", "latencyMs": 8, "detail": "库存不足，触发逆序补偿" },
+        { "index": 4, "nodeId": "N12", "edgeId": "E08", "service": "Order Service", "action": "取消订单冲正", "status": "compensated", "latencyMs": 42, "detail": "订单状态 CANCELLED" },
+        { "index": 5, "nodeId": "N13", "edgeId": "E09", "service": "Ledger & Ops", "action": "归档补偿事务", "status": "compensated", "latencyMs": 18, "detail": "补偿终态已归档" }
+      ]
+    },
+    {
+      "id": "payment_retry_success",
+      "name": "支付超时退避重试成功",
+      "description": "支付首次超时 → 幂等退避重试 → 第 2 次扣款成功 → 总账入账 → 订单完成。",
+      "defaultParams": { "paymentLatencyMs": 1400, "timeoutThresholdMs": 1000, "maxRetries": 2 },
+      "terminalStatus": "COMPLETED_AFTER_RETRY",
+      "expectedCounts": { "success": 8, "compensated": 0, "retried": 2, "circuitBroken": 0 },
+      "steps": [
+        { "index": 0, "nodeId": "N01", "edgeId": null, "service": "Client & Gateway", "action": "接收下单请求", "status": "success", "latencyMs": 12, "detail": "网关生成全局事务 ID" },
+        { "index": 1, "nodeId": "N02", "edgeId": "E01", "service": "Order Service", "action": "创建待付订单", "status": "success", "latencyMs": 38, "detail": "订单状态 PENDING" },
+        { "index": 2, "nodeId": "N03", "edgeId": "E02", "service": "Inventory Service", "action": "预占库存", "status": "success", "latencyMs": 46, "detail": "写入预占流水" },
+        { "index": 3, "nodeId": "N04", "edgeId": "E03", "service": "Inventory Service", "action": "校验库存", "status": "success", "latencyMs": 8, "detail": "库存充足，进入支付" },
+        { "index": 4, "nodeId": "N05", "edgeId": "E04", "service": "Payment Service", "action": "发起支付扣款", "status": "warning", "latencyMs": 1000, "detail": "等待 1000ms 后超时" },
+        { "index": 5, "nodeId": "N06", "edgeId": "E05", "service": "Payment Service", "action": "判定支付结果", "status": "warning", "latencyMs": 4, "detail": "支付超时，结果未知" },
+        { "index": 6, "nodeId": "N07", "edgeId": "E10", "service": "Payment Service", "action": "检查重试额度", "status": "retrying", "latencyMs": 3, "detail": "第 1/2 次重试可用" },
+        { "index": 7, "nodeId": "N08", "edgeId": "E11", "service": "Payment Service", "action": "幂等退避重试", "status": "retrying", "latencyMs": 200, "detail": "退避 200ms，沿用原幂等键" },
+        { "index": 8, "nodeId": "N05", "edgeId": "E12", "service": "Payment Service", "action": "第 1 次重试扣款", "status": "success", "latencyMs": 420, "detail": "渠道恢复，420ms 返回" },
+        { "index": 9, "nodeId": "N06", "edgeId": "E05", "service": "Payment Service", "action": "判定支付结果", "status": "success", "latencyMs": 4, "detail": "扣款成功" },
+        { "index": 10, "nodeId": "N09", "edgeId": "E06", "service": "Ledger & Ops", "action": "复式记账入账", "status": "success", "latencyMs": 55, "detail": "借贷分录已平衡" },
+        { "index": 11, "nodeId": "N10", "edgeId": "E07", "service": "Order Service", "action": "订单结算完成", "status": "success", "latencyMs": 10, "detail": "订单状态 COMPLETED" }
+      ]
+    },
+    {
+      "id": "circuit_breaker_manual_review",
+      "name": "连续超时熔断人工复核",
+      "description": "支付连续超时 → 熔断器开路 → 逆序补偿释放库存并取消订单 → 挂起人工复核。",
+      "defaultParams": { "paymentLatencyMs": 1800, "timeoutThresholdMs": 1000, "maxRetries": 1 },
+      "terminalStatus": "MANUAL_REVIEW",
+      "expectedCounts": { "success": 4, "compensated": 2, "retried": 2, "circuitBroken": 1 },
+      "steps": [
+        { "index": 0, "nodeId": "N01", "edgeId": null, "service": "Client & Gateway", "action": "接收下单请求", "status": "success", "latencyMs": 12, "detail": "网关生成全局事务 ID" },
+        { "index": 1, "nodeId": "N02", "edgeId": "E01", "service": "Order Service", "action": "创建待付订单", "status": "success", "latencyMs": 38, "detail": "订单状态 PENDING" },
+        { "index": 2, "nodeId": "N03", "edgeId": "E02", "service": "Inventory Service", "action": "预占库存", "status": "success", "latencyMs": 46, "detail": "写入预占流水" },
+        { "index": 3, "nodeId": "N04", "edgeId": "E03", "service": "Inventory Service", "action": "校验库存", "status": "success", "latencyMs": 8, "detail": "库存充足，进入支付" },
+        { "index": 4, "nodeId": "N05", "edgeId": "E04", "service": "Payment Service", "action": "发起支付扣款", "status": "warning", "latencyMs": 1000, "detail": "等待 1000ms 后超时" },
+        { "index": 5, "nodeId": "N06", "edgeId": "E05", "service": "Payment Service", "action": "判定支付结果", "status": "warning", "latencyMs": 4, "detail": "支付超时，结果未知" },
+        { "index": 6, "nodeId": "N07", "edgeId": "E10", "service": "Payment Service", "action": "检查重试额度", "status": "retrying", "latencyMs": 3, "detail": "第 1/1 次重试可用" },
+        { "index": 7, "nodeId": "N08", "edgeId": "E11", "service": "Payment Service", "action": "幂等退避重试", "status": "retrying", "latencyMs": 200, "detail": "退避 200ms，沿用原幂等键" },
+        { "index": 8, "nodeId": "N05", "edgeId": "E12", "service": "Payment Service", "action": "第 1 次重试扣款", "status": "warning", "latencyMs": 1000, "detail": "等待 1000ms 后超时" },
+        { "index": 9, "nodeId": "N06", "edgeId": "E05", "service": "Payment Service", "action": "判定支付结果", "status": "warning", "latencyMs": 4, "detail": "支付超时，结果未知" },
+        { "index": 10, "nodeId": "N07", "edgeId": "E10", "service": "Payment Service", "action": "触发熔断", "status": "circuit_open", "latencyMs": 3, "detail": "重试 1 次耗尽，熔断器开路" },
+        { "index": 11, "nodeId": "N11", "edgeId": "E13", "service": "Inventory Service", "action": "释放预占库存", "status": "compensated", "latencyMs": 60, "detail": "按预占流水回补" },
+        { "index": 12, "nodeId": "N12", "edgeId": "E14", "service": "Order Service", "action": "取消订单冲正", "status": "compensated", "latencyMs": 42, "detail": "订单状态 CANCELLED" },
+        { "index": 13, "nodeId": "N14", "edgeId": "E15", "service": "Ledger & Ops", "action": "挂起人工复核", "status": "manual_review", "latencyMs": 25, "detail": "进入人工复核队列" }
+      ]
+    }
+  ]
+}

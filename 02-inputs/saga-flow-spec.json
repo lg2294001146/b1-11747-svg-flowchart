@@ -1,0 +1,46 @@
+{
+  "id": "b1-11747-saga-flowchart-v1",
+  "title": "分布式订单与支付 Saga 补偿事务流程",
+  "version": "1.0.0",
+  "defaultParams": { "paymentLatencyMs": 420, "timeoutThresholdMs": 1000, "maxRetries": 2 },
+  "lanes": [
+    { "id": "gateway", "label": "客户端与网关", "labelEn": "Client & Gateway", "order": 0 },
+    { "id": "order", "label": "订单服务", "labelEn": "Order Service", "order": 1 },
+    { "id": "inventory", "label": "库存服务", "labelEn": "Inventory Service", "order": 2 },
+    { "id": "payment", "label": "支付服务", "labelEn": "Payment Service", "order": 3 },
+    { "id": "ledger", "label": "总账与运维", "labelEn": "Ledger & Ops", "order": 4 }
+  ],
+  "nodes": [
+    { "id": "N01", "lane": "gateway", "col": 0, "kind": "start", "label": "发起下单请求", "sublabel": "Checkout Request", "slaMs": 50, "baseLatencyMs": 12, "compensationAction": "无（入口请求）", "description": "网关接收下单请求，生成全局事务 ID。" },
+    { "id": "N02", "lane": "order", "col": 1, "kind": "service", "label": "创建待付订单", "sublabel": "Create Pending Order", "slaMs": 120, "baseLatencyMs": 38, "compensationAction": "取消订单冲正（N12）", "description": "写入状态为 PENDING 的订单记录。" },
+    { "id": "N03", "lane": "inventory", "col": 2, "kind": "service", "label": "预占库存扣减", "sublabel": "Reserve Inventory", "slaMs": 150, "baseLatencyMs": 46, "compensationAction": "释放预占库存（N11）", "description": "按订单行预占库存，写入预占流水。" },
+    { "id": "N04", "lane": "inventory", "col": 3, "kind": "gateway", "label": "库存充足?", "sublabel": "Stock OK?", "slaMs": 30, "baseLatencyMs": 8, "compensationAction": "无（仅判断）", "description": "校验预占结果，不足时进入补偿分支。" },
+    { "id": "N05", "lane": "payment", "col": 4, "kind": "service", "label": "发起支付扣款", "sublabel": "Charge Payment", "slaMs": 800, "baseLatencyMs": 420, "compensationAction": "按幂等键查询并撤销扣款", "description": "携带幂等键调用支付渠道扣款。" },
+    { "id": "N06", "lane": "payment", "col": 5, "kind": "gateway", "label": "支付成功?", "sublabel": "Paid OK?", "slaMs": 30, "baseLatencyMs": 4, "compensationAction": "无（仅判断）", "description": "判断扣款响应是否在超时阈值内返回。" },
+    { "id": "N07", "lane": "payment", "col": 6, "kind": "gateway", "label": "可退避重试?", "sublabel": "Retry Left?", "slaMs": 30, "baseLatencyMs": 3, "compensationAction": "无（仅判断）", "description": "比较已用重试次数与上限，决定重试或熔断。" },
+    { "id": "N08", "lane": "payment", "col": 7, "kind": "service", "label": "幂等退避重试", "sublabel": "Backoff Retry", "slaMs": 900, "baseLatencyMs": 200, "compensationAction": "无（沿用原幂等键）", "description": "指数退避等待后以同一幂等键重发扣款。" },
+    { "id": "N09", "lane": "ledger", "col": 6, "kind": "service", "label": "复式总账入账", "sublabel": "Post Ledger Entry", "slaMs": 200, "baseLatencyMs": 55, "compensationAction": "红字冲销分录", "description": "借贷两方分录在同一事务内写入总账。" },
+    { "id": "N10", "lane": "order", "col": 7, "kind": "terminal", "label": "订单结算完成", "sublabel": "Order Completed", "slaMs": 100, "baseLatencyMs": 10, "compensationAction": "无（成功终态）", "description": "订单置为 COMPLETED。" },
+    { "id": "N11", "lane": "inventory", "col": 5, "kind": "compensation", "label": "释放预占库存", "sublabel": "Release Stock", "slaMs": 200, "baseLatencyMs": 60, "compensationAction": "按预占流水回补库存", "description": "N03 的补偿动作，按流水幂等释放。" },
+    { "id": "N12", "lane": "order", "col": 4, "kind": "compensation", "label": "取消订单冲正", "sublabel": "Cancel Order", "slaMs": 150, "baseLatencyMs": 42, "compensationAction": "订单置为 CANCELLED", "description": "N02 的补偿动作，撤销待付订单。" },
+    { "id": "N13", "lane": "ledger", "col": 4, "kind": "terminal", "label": "补偿终态归档", "sublabel": "Compensated", "slaMs": 100, "baseLatencyMs": 18, "compensationAction": "无（补偿终态）", "description": "归档补偿事务日志。" },
+    { "id": "N14", "lane": "ledger", "col": 7, "kind": "terminal", "label": "熔断人工复核", "sublabel": "Manual Review", "slaMs": 500, "baseLatencyMs": 25, "compensationAction": "人工核对支付渠道流水", "description": "扣款结果未知，挂起到人工复核队列。" }
+  ],
+  "edges": [
+    { "id": "E01", "from": "N01", "to": "N02", "kind": "forward", "label": "", "fromPort": "right", "toPort": "top" },
+    { "id": "E02", "from": "N02", "to": "N03", "kind": "forward", "label": "", "fromPort": "bottom", "toPort": "left" },
+    { "id": "E03", "from": "N03", "to": "N04", "kind": "forward", "label": "", "fromPort": "right", "toPort": "left" },
+    { "id": "E04", "from": "N04", "to": "N05", "kind": "forward", "label": "充足", "fromPort": "bottom", "toPort": "left" },
+    { "id": "E05", "from": "N05", "to": "N06", "kind": "forward", "label": "", "fromPort": "right", "toPort": "left" },
+    { "id": "E06", "from": "N06", "to": "N09", "kind": "forward", "label": "成功", "fromPort": "bottom", "toPort": "left" },
+    { "id": "E07", "from": "N09", "to": "N10", "kind": "forward", "label": "", "fromPort": "right", "toPort": "left", "channel": { "column": 6, "side": "right" }, "channelOffset": 0 },
+    { "id": "E08", "from": "N04", "to": "N12", "kind": "compensation", "label": "不足", "fromPort": "top", "toPort": "left" },
+    { "id": "E09", "from": "N12", "to": "N13", "kind": "compensation", "label": "补偿归档", "fromPort": "right", "toPort": "right", "channel": { "column": 4, "side": "right" }, "channelOffset": 0 },
+    { "id": "E10", "from": "N06", "to": "N07", "kind": "retry", "label": "超时", "fromPort": "right", "toPort": "left" },
+    { "id": "E11", "from": "N07", "to": "N08", "kind": "retry", "label": "可重试", "fromPort": "right", "toPort": "left" },
+    { "id": "E12", "from": "N08", "to": "N05", "kind": "retry", "label": "幂等重试", "fromPort": "bottom", "toPort": "bottom", "channel": { "lane": "payment", "side": "bottom" }, "channelOffset": 4 },
+    { "id": "E13", "from": "N07", "to": "N11", "kind": "circuit_break", "label": "熔断触发", "fromPort": "top", "toPort": "right" },
+    { "id": "E14", "from": "N11", "to": "N12", "kind": "compensation", "label": "逆序回滚", "fromPort": "left", "toPort": "bottom" },
+    { "id": "E15", "from": "N12", "to": "N14", "kind": "circuit_break", "label": "挂起复核", "fromPort": "top", "toPort": "right", "channel": { "lane": "order", "side": "top", "column": 7, "columnSide": "right" }, "channelOffset": -4 }
+  ]
+}

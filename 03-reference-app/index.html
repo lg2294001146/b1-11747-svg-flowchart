@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>订单与支付 Saga 补偿事务流程图</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand">
+      <h1>订单与支付 Saga 补偿事务</h1>
+      <p>5 泳道 · 14 节点 · 故障演练</p>
+    </div>
+    <nav class="scenarios" aria-label="预设场景">
+      <button type="button" data-testid="scenario-btn-happy_path" data-scenario="happy_path" aria-pressed="true">正常结算</button>
+      <button type="button" data-testid="scenario-btn-inventory_compensation" data-scenario="inventory_compensation" aria-pressed="false">库存失败逆序补偿</button>
+      <button type="button" data-testid="scenario-btn-payment_retry_success" data-scenario="payment_retry_success" aria-pressed="false">支付超时退避重试成功</button>
+      <button type="button" data-testid="scenario-btn-circuit_breaker_manual_review" data-scenario="circuit_breaker_manual_review" aria-pressed="false">连续超时熔断人工复核</button>
+    </nav>
+    <button type="button" class="theme-toggle" data-testid="btn-theme-toggle" aria-label="切换深色或浅色主题" aria-pressed="false">切换浅色</button>
+  </header>
+
+  <p class="banner error" data-testid="load-error" role="alert" hidden></p>
+
+  <main class="layout">
+    <section class="stage" aria-label="流程图与播放控制">
+      <div class="transport">
+        <button type="button" class="primary" data-testid="btn-play-pause" aria-label="播放或暂停" aria-pressed="false">播放</button>
+        <button type="button" data-testid="btn-step-prev" aria-label="单步后退">上一步</button>
+        <button type="button" data-testid="btn-step-next" aria-label="单步前进">下一步</button>
+        <button type="button" data-testid="btn-reset" aria-label="重置到起点">重置</button>
+        <label class="speed">倍速
+          <select data-testid="speed-select" aria-label="播放倍速">
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="2">2x</option>
+            <option value="4">4x</option>
+          </select>
+        </label>
+        <div class="progress">
+          <input type="range" data-testid="progress-slider" min="0" max="8" step="1" value="0" aria-label="步骤进度">
+          <output data-testid="progress-pct">0%</output>
+          <span data-testid="progress-step">步骤 0 / 0</span>
+        </div>
+      </div>
+
+      <dl class="stats" aria-label="轨迹统计">
+        <div><dt>累计延迟</dt><dd data-testid="stat-latency">0 ms</dd><dd class="sub" data-testid="stat-total-latency">全程 0 ms</dd></div>
+        <div><dt>成功节点</dt><dd data-testid="stat-success">0</dd></div>
+        <div><dt>补偿节点</dt><dd data-testid="stat-compensated">0</dd></div>
+        <div><dt>重试节点</dt><dd data-testid="stat-retried">0</dd></div>
+        <div><dt>熔断节点</dt><dd data-testid="stat-circuit">0</dd></div>
+        <div class="terminal"><dt data-testid="terminal-caption">终态（推演）</dt><dd data-testid="stat-terminal">—</dd></div>
+      </dl>
+
+      <p class="description" data-testid="scenario-description"></p>
+      <p class="banner" data-testid="custom-banner" hidden>当前显示导入的自定义流程。
+        <button type="button" data-testid="btn-restore-builtin">恢复内置流程</button>
+      </p>
+
+      <div class="canvas-tools">
+        <button type="button" data-testid="btn-zoom-out" aria-label="缩小画布">缩小</button>
+        <span data-testid="zoom-level">100%</span>
+        <button type="button" data-testid="btn-zoom-in" aria-label="放大画布">放大</button>
+        <button type="button" data-testid="btn-zoom-fit" aria-label="适应宽度">适应</button>
+        <span class="spacer"></span>
+        <button type="button" data-testid="btn-open-import" aria-expanded="false" aria-controls="import-panel">导入 JSON</button>
+        <button type="button" data-testid="btn-export-svg">导出 SVG</button>
+        <button type="button" data-testid="btn-export-json">导出轨迹 JSON</button>
+      </div>
+
+      <section id="import-panel" class="import-panel" data-testid="import-panel" aria-label="导入自定义流程" hidden>
+        <label for="import-textarea">粘贴流程 JSON，或选择文件</label>
+        <textarea id="import-textarea" data-testid="import-textarea" rows="6" spellcheck="false" placeholder='{"lanes": [], "nodes": [], "edges": []}'></textarea>
+        <input type="file" id="import-file" data-testid="import-file" accept=".json,application/json" aria-label="选择 JSON 文件">
+        <div class="import-actions">
+          <button type="button" class="primary" data-testid="btn-apply-import">应用</button>
+          <button type="button" data-testid="btn-close-import">关闭</button>
+          <span data-testid="import-success" role="status"></span>
+        </div>
+      </section>
+      <p class="banner error" data-testid="import-error" role="alert" hidden></p>
+
+      <div class="canvas-scroll" data-testid="canvas-scroll">
+        <svg id="saga-canvas" class="saga-canvas" data-testid="saga-svg" viewBox="0 0 1728 756" role="group" aria-label="Saga 事务流程图"></svg>
+      </div>
+    </section>
+
+    <aside class="rail" aria-label="参数、详情与事件日志">
+      <section class="panel">
+        <h2>参数扰动</h2>
+        <label>支付响应延迟 <output data-testid="param-latency-value"></output>
+          <input type="range" data-testid="param-latency" min="50" max="3000" step="1" value="420" aria-label="支付响应延迟毫秒">
+        </label>
+        <label>支付超时阈值 <output data-testid="param-timeout-value"></output>
+          <input type="range" data-testid="param-timeout" min="100" max="3000" step="1" value="1000" aria-label="支付超时阈值毫秒">
+        </label>
+        <label>最大重试次数 <output data-testid="param-retries-value"></output>
+          <input type="range" data-testid="param-retries" min="0" max="3" step="1" value="2" aria-label="最大重试次数">
+        </label>
+        <p class="sla" data-testid="sla-alert" role="status"></p>
+      </section>
+
+      <section class="panel drawer" data-testid="node-drawer">
+        <h2>节点详情</h2>
+        <div id="drawer-body"></div>
+      </section>
+
+      <section class="panel log-panel">
+        <h2>事件日志</h2>
+        <ol data-testid="event-log" aria-label="事件时间轴"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
